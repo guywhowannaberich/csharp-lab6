@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаборатори 6 — C#: Функц заагч, Программын алдаа, Индекс, Parameter</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#fff; --soft:#f6f8fa; --accent:#5b3cc4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  header h1 { font-size: 28px; line-height:1.25; margin: 0 0 8px; }
+  header p { color: var(--muted); margin: 4px 0; }
+  nav { background: var(--soft); border:1px solid var(--line); border-radius:8px; padding: 12px 20px; margin: 24px 0; }
+  nav ul { margin: 4px 0; padding-left: 20px; } nav a { color: var(--accent); text-decoration:none; } nav a:hover { text-decoration:underline; }
+  h2 { font-size: 24px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-top: 48px; }
+  h3 { font-size: 19px; margin: 0 0 8px; }
+  h4 { margin: 0 0 6px; font-size: 15px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .theory { background:#f4f1fd; border-left:4px solid var(--accent); padding: 12px 18px; border-radius: 4px; }
+  .theory p { margin: 0; }
+  .example { border:1px solid var(--line); border-radius: 8px; padding: 18px; margin: 24px 0; }
+  .file { font: 13px Consolas, monospace; color: var(--muted); margin-bottom: 4px; }
+  pre { margin: 0; overflow-x: auto; border-radius: 6px; font: 14px/1.5 Consolas, "Cascadia Mono", monospace; }
+  pre.code code { display: block; padding: 14px 16px; border-radius: 6px; }
+  pre.code { background:#0d1117; color:#e6edf3; }
+  .out-label { margin: 14px 0 4px; font-weight: 600; font-size: 14px; }
+  .out-label span { font: 12px Consolas, monospace; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  pre.output { background:#0c0c0c; color:#cccccc; padding: 12px 16px; border-left: 4px solid #3fb950; }
+  .explain { margin-top: 12px; }
+  code { font-family: Consolas, monospace; font-size: .92em; }
+  :not(pre) > code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+  .conclusion { background: var(--soft); border:1px solid var(--line); border-radius: 8px; padding: 6px 22px 14px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 40px; border-top:1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Лабораторийн ажил №6</h1>
+  <p><b>Сэдэв:</b> Программчлалын C# хэл — Функц заагч, Программын алдаа, Индекс, Parameter тохируулах</p>
+  <p><b>Оюутан:</b> swe2461078</p>
+  <p><b>Орчин:</b> .NET SDK 11.0.101, C# console application</p>
+  <p><b>Ажиллуулсан огноо:</b> 2026-12-17, 03:09:58</p>
+</header>
+
+<nav><b>Агуулга</b><ul><li><a href="#delegate">1. Функц заагч (Delegate)</a><ul><li><a href="#ex01">Жишээ 1. Энгийн delegate</a></li><li><a href="#ex02">Жишээ 2. Delegate-ийг параметрээр дамжуулах (callback)</a></li><li><a href="#ex03">Жишээ 3. Multicast delegate</a></li><li><a href="#ex04">Жишээ 4. Anonymous method, lambda, Func/Action/Predicate</a></li><li><a href="#ex05">Жишээ 5. Event</a></li></ul></li><li><a href="#exception">2. Программын алдаа (Exception)</a><ul><li><a href="#ex06">Жишээ 6. try-catch</a></li><li><a href="#ex07">Жишээ 7. Олон catch ба finally</a></li><li><a href="#ex08">Жишээ 8. throw ба өөрийн Exception</a></li><li><a href="#ex09">Жишээ 9. checked ба exception filter</a></li></ul></li><li><a href="#indexer">3. Индекс (Indexer)</a><ul><li><a href="#ex10">Жишээ 10. Энгийн индексатор</a></li><li><a href="#ex11">Жишээ 11. string ба 2 хэмжээст индексатор</a></li></ul></li><li><a href="#param">4. Parameter тохируулах</a><ul><li><a href="#ex12">Жишээ 12. Утга, ref, out, in параметр</a></li><li><a href="#ex13">Жишээ 13. params параметр</a></li><li><a href="#ex14">Жишээ 14. Optional ба named параметр</a></li></ul></li><li><a href="#conclusion">5. Дүгнэлт</a></li></ul></nav>
+
+
+  <section id="delegate">
+    <h2>1. Функц заагч (Delegate)</h2>
+    <div class="theory"><h4>Онолын товч</h4><p><b>Delegate</b> нь функцийн хаягийг хадгалдаг, төрөл нь шалгагддаг (type-safe) <i>функц заагч</i> юм.
+      C/C++-ийн функц заагчаас ялгаатай нь delegate нь сигнатур (буцаах төрөл, параметрийн төрлүүд)-ыг хөрвүүлэлтийн үед шалгадаг.
+      Delegate-ийг <code>delegate int Operation(int a, int b);</code> гэж зарлаад, ижил сигнатуртай дурын функцийг оноож болно.
+      Delegate нь <code>System.MulticastDelegate</code> классаас удамшдаг тул нэг delegate-д олон функц бүртгэж (<code>+=</code>, <code>-=</code>) болно.
+      .NET-д бэлэн <code>Func&lt;...&gt;</code>, <code>Action&lt;...&gt;</code>, <code>Predicate&lt;T&gt;</code> гэсэн generic delegate-ууд байдаг.
+      <b>Event</b> нь delegate дээр суурилсан бөгөөд гаднаас зөвхөн захиалах/цуцлах боломж олгож, дуудах эрхийг класс дотор үлдээдэг.</p></div>
+    
+    <article class="example" id="ex01">
+      <h3>Жишээ 1. Энгийн delegate</h3>
+      <div class="file">Examples/Ex01_SimpleDelegate.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+// Delegate бол функц заагч: тодорхой сигнатуртай функцийг заадаг төрөл
+public delegate int Operation(int a, int b);
+
+public static class Ex01_SimpleDelegate
+{
+    static int Add(int a, int b) =&gt; a + b;
+    static int Multiply(int a, int b) =&gt; a * b;
+
+    public static void Run()
+    {
+        Operation op = Add;              // функцийн хаягийг хадгална
+        Console.WriteLine($"Add(6, 3)      = {op(6, 3)}");
+
+        op = Multiply;                   // өөр функц руу заалгана
+        Console.WriteLine($"Multiply(6, 3) = {op(6, 3)}");
+
+        op = new Operation(Add);         // хуучин бичиглэл
+        Console.WriteLine($"Invoke(10, 5)  = {op.Invoke(10, 5)}");
+        Console.WriteLine($"Method name    = {op.Method.Name}");
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 1</span></div>
+      <pre class="output">Add(6, 3)      = 9
+Multiply(6, 3) = 18
+Invoke(10, 5)  = 15
+Method name    = Add</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>Operation</code> delegate төрлийг зарлаж, <code>Add</code>, <code>Multiply</code> функцийг ээлжлэн оноов.
+        <code>op(6,3)</code> гэж дуудахад тухайн үед заагдсан функц ажиллана. <code>op.Invoke()</code> нь шууд дуудлагатай адил,
+        <code>op.Method.Name</code> нь заагдсан функцийн нэрийг буцаана.</div>
+    </article>
+    <article class="example" id="ex02">
+      <h3>Жишээ 2. Delegate-ийг параметрээр дамжуулах (callback)</h3>
+      <div class="file">Examples/Ex02_Callback.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public delegate int Transformer(int x);
+
+public static class Ex02_Callback
+{
+    // Функцийг параметр болгон авч массивын элемент бүрт хэрэглэнэ
+    static int[] Map(int[] values, Transformer f)
+    {
+        var result = new int[values.Length];
+        for (int i = 0; i &lt; values.Length; i++)
+            result[i] = f(values[i]);
+        return result;
+    }
+
+    static int Square(int x) =&gt; x * x;
+    static int Negate(int x) =&gt; -x;
+
+    public static void Run()
+    {
+        int[] data = { 1, 2, 3, 4, 5 };
+        Console.WriteLine("Анхны массив : " + string.Join(", ", data));
+        Console.WriteLine("Square       : " + string.Join(", ", Map(data, Square)));
+        Console.WriteLine("Negate       : " + string.Join(", ", Map(data, Negate)));
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 2</span></div>
+      <pre class="output">Анхны массив : 1, 2, 3, 4, 5
+Square       : 1, 4, 9, 16, 25
+Negate       : -1, -2, -3, -4, -5</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>Map</code> функц нь массив болон <code>Transformer</code> delegate авч,
+        элемент бүрт дамжуулсан функцийг хэрэглэнэ. Ингэснээр нэг <code>Map</code> функц ямар ч хувиргалт хийх боломжтой болсон — энэ нь callback буюу
+        «функцийг өгөгдөл шиг дамжуулах» зарчим.</div>
+    </article>
+    <article class="example" id="ex03">
+      <h3>Жишээ 3. Multicast delegate</h3>
+      <div class="file">Examples/Ex03_Multicast.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public delegate void Notify(string message);
+
+public static class Ex03_Multicast
+{
+    static void ToConsole(string m) =&gt; Console.WriteLine($"[Console] {m}");
+    static void ToLog(string m) =&gt; Console.WriteLine($"[Log]     {m}");
+    static void ToMail(string m) =&gt; Console.WriteLine($"[Mail]    {m}");
+
+    public static void Run()
+    {
+        Notify n = ToConsole;
+        n += ToLog;                      // жагсаалтад нэмнэ
+        n += ToMail;
+        Console.WriteLine($"Бүртгэлтэй функцийн тоо: {n!.GetInvocationList().Length}");
+        n("Захиалга бүртгэгдлээ");      // гурвууланг дарааллаар нь дуудна
+
+        n -= ToLog;                     // жагсаалтаас хасна
+        Console.WriteLine($"ToLog хассаны дараа: {n!.GetInvocationList().Length}");
+        n("Төлбөр хийгдлээ");
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 3</span></div>
+      <pre class="output">Бүртгэлтэй функцийн тоо: 3
+[Console] Захиалга бүртгэгдлээ
+[Log]     Захиалга бүртгэгдлээ
+[Mail]    Захиалга бүртгэгдлээ
+ToLog хассаны дараа: 2
+[Console] Төлбөр хийгдлээ
+[Mail]    Төлбөр хийгдлээ</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>+=</code> оператороор <code>Notify</code> delegate-д гурван функц бүртгэж, нэг дуудлагаар бүгдийг нь
+        бүртгэсэн дарааллаар ажиллуулав. <code>-=</code> нь функцийг жагсаалтаас хасна. <code>GetInvocationList()</code> нь бүртгэлтэй функцуудын жагсаалтыг өгнө.</div>
+    </article>
+    <article class="example" id="ex04">
+      <h3>Жишээ 4. Anonymous method, lambda, Func/Action/Predicate</h3>
+      <div class="file">Examples/Ex04_Lambda.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex04_Lambda
+{
+    public static void Run()
+    {
+        // Anonymous method
+        Operation sub = delegate (int a, int b) { return a - b; };
+        Console.WriteLine($"Anonymous sub(9, 4) = {sub(9, 4)}");
+
+        // Lambda илэрхийлэл
+        Operation pow = (a, b) =&gt; (int)Math.Pow(a, b);
+        Console.WriteLine($"Lambda pow(2, 10)   = {pow(2, 10)}");
+
+        // Бэлэн generic delegate-ууд
+        Func&lt;double, double, double&gt; avg = (x, y) =&gt; (x + y) / 2;
+        Action&lt;string&gt; greet = name =&gt; Console.WriteLine($"Сайн уу, {name}!");
+        Predicate&lt;int&gt; isEven = n =&gt; n % 2 == 0;
+
+        Console.WriteLine($"Func avg(7, 8)      = {avg(7, 8)}");
+        greet("Оюутан");
+        Console.WriteLine($"Predicate isEven(7) = {isEven(7)}");
+
+        // Lambda нь гадаад хувьсагчийг барьж авдаг (closure)
+        int counter = 0;
+        Action inc = () =&gt; counter++;
+        inc(); inc(); inc();
+        Console.WriteLine($"Closure counter     = {counter}");
+
+        var nums = new List&lt;int&gt; { 5, 12, 8, 3, 20 };
+        Console.WriteLine("10-аас их        : " + string.Join(", ", nums.FindAll(x =&gt; x &gt; 10)));
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 4</span></div>
+      <pre class="output">Anonymous sub(9, 4) = 5
+Lambda pow(2, 10)   = 1024
+Func avg(7, 8)      = 7.5
+Сайн уу, Оюутан!
+Predicate isEven(7) = False
+Closure counter     = 3
+10-аас их        : 12, 20</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>delegate(...) { }</code> бичиглэлээр нэргүй функц, <code>(a, b) =&gt; ...</code>
+        бичиглэлээр lambda илэрхийлэл үүсгэв. <code>Func</code> утга буцаадаг, <code>Action</code> утга буцаахгүй, <code>Predicate</code> <code>bool</code> буцаадаг.
+        Lambda нь гадаад <code>counter</code> хувьсагчийг барьж аваад (closure) өөрчилж чадаж байгааг харуулав. <code>FindAll</code> нь Predicate хүлээн авдаг.</div>
+    </article>
+    <article class="example" id="ex05">
+      <h3>Жишээ 5. Event</h3>
+      <div class="file">Examples/Ex05_Event.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public class Thermometer
+{
+    // event нь delegate дээр суурилсан, гаднаас зөвхөн += / -= хийх боломжтой
+    public event Action&lt;int&gt;? TooHot;
+
+    public void SetTemperature(int t)
+    {
+        Console.WriteLine($"Температур: {t}°C");
+        if (t &gt; 30) TooHot?.Invoke(t);   // захиалагч байвал мэдэгдэнэ
+    }
+}
+
+public static class Ex05_Event
+{
+    public static void Run()
+    {
+        var th = new Thermometer();
+        th.TooHot += t =&gt; Console.WriteLine($"  -&gt; Анхааруулга: {t}°C хэт халуун!");
+        th.TooHot += t =&gt; Console.WriteLine("  -&gt; Сэнс асаалаа.");
+
+        th.SetTemperature(25);
+        th.SetTemperature(35);
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 5</span></div>
+      <pre class="output">Температур: 25°C
+Температур: 35°C
+  -&gt; Анхааруулга: 35°C хэт халуун!
+  -&gt; Сэнс асаалаа.</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>Thermometer</code> класс <code>TooHot</code> event-тэй. Гаднаас хоёр lambda захиалсан бөгөөд температур 30-аас дээш болоход
+        <code>TooHot?.Invoke(t)</code> бүх захиалагчийг дуудна. <code>?.</code> нь захиалагч байхгүй үед <code>NullReferenceException</code>-ээс сэргийлнэ.</div>
+    </article>
+  </section>
+  <section id="exception">
+    <h2>2. Программын алдаа (Exception)</h2>
+    <div class="theory"><h4>Онолын товч</h4><p>Программын алдаа гурван төрөл байна: <b>синтаксийн</b> (хөрвүүлэгч илрүүлнэ), <b>логикийн</b> (програм ажиллах боловч буруу үр дүн гаргана),
+      <b>ажиллах үеийн</b> (runtime) алдаа. C# нь ажиллах үеийн алдааг <b>exception</b> объектоор илэрхийлдэг — бүгд <code>System.Exception</code>-ээс удамшина.
+      <code>try</code> блок дотор алдаа гарч болзошгүй кодыг бичиж, <code>catch</code> блокоор барьж авна. Олон <code>catch</code> байвал тусгай төрлөөс ерөнхий рүү
+      дараалуулна. <code>finally</code> блок алдаа гарсан эсэхээс үл хамааран үргэлж ажилладаг тул нөөц чөлөөлөхөд хэрэглэнэ.
+      <code>throw</code> түлхүүр үгээр exception шидэж, <code>Exception</code>-ээс удамшуулж өөрийн exception класс үүсгэж болно.
+      <code>checked</code> нь бүхэл тооны хэтрэлтийг илрүүлж <code>OverflowException</code> шиднэ, <code>when</code> нь exception filter.</p></div>
+    
+    <article class="example" id="ex06">
+      <h3>Жишээ 6. try-catch</h3>
+      <div class="file">Examples/Ex06_TryCatch.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex06_TryCatch
+{
+    static void Divide(string sa, string sb)
+    {
+        try
+        {
+            int a = int.Parse(sa);
+            int b = int.Parse(sb);
+            Console.WriteLine($"{a} / {b} = {a / b}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Алдаа ({ex.GetType().Name}): {ex.Message}");
+        }
+    }
+
+    public static void Run()
+    {
+        Divide("20", "4");   // хэвийн
+        Divide("20", "0");   // DivideByZeroException
+        Divide("abc", "2");  // FormatException
+        Console.WriteLine("Програм зогсолгүй үргэлжилсээр байна.");
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 6</span></div>
+      <pre class="output">20 / 4 = 5
+Алдаа (DivideByZeroException): Attempted to divide by zero.
+Алдаа (FormatException): The input string 'abc' was not in a correct format.
+Програм зогсолгүй үргэлжилсээр байна.</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>int.Parse</code> болон хуваах үйлдлийг <code>try</code> дотор хийв. "0"-д хуваахад <code>DivideByZeroException</code>,
+        "abc"-г тоо болгоход <code>FormatException</code> гарсан ч <code>catch</code> барьж аваад програм зогсолгүй үргэлжилсэн.
+        <code>ex.GetType().Name</code> алдааны төрлийг, <code>ex.Message</code> тайлбарыг өгнө.</div>
+    </article>
+    <article class="example" id="ex07">
+      <h3>Жишээ 7. Олон catch ба finally</h3>
+      <div class="file">Examples/Ex07_MultiCatchFinally.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex07_MultiCatchFinally
+{
+    static void GetItem(int[] arr, int index)
+    {
+        try
+        {
+            Console.WriteLine($"arr[{index}] = {arr[index]}");
+        }
+        catch (IndexOutOfRangeException)
+        {
+            Console.WriteLine($"Индекс {index} массивын хязгаараас гарлаа.");
+        }
+        catch (NullReferenceException)
+        {
+            Console.WriteLine("Массив null байна.");
+        }
+        catch (Exception ex)        // ерөнхий catch хамгийн сүүлд байна
+        {
+            Console.WriteLine("Бусад алдаа: " + ex.Message);
+        }
+        finally
+        {
+            Console.WriteLine("  finally: алдаа гарсан эсэхээс үл хамааран ажиллалаа.");
+        }
+    }
+
+    public static void Run()
+    {
+        int[] arr = { 10, 20, 30 };
+        GetItem(arr, 1);
+        GetItem(arr, 5);
+        GetItem(null!, 0);
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 7</span></div>
+      <pre class="output">arr[1] = 20
+  finally: алдаа гарсан эсэхээс үл хамааран ажиллалаа.
+Индекс 5 массивын хязгаараас гарлаа.
+  finally: алдаа гарсан эсэхээс үл хамааран ажиллалаа.
+Массив null байна.
+  finally: алдаа гарсан эсэхээс үл хамааран ажиллалаа.</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> Алдааны төрөл бүрт тусдаа <code>catch</code> бичсэн: массивын хязгаараас гарвал
+        <code>IndexOutOfRangeException</code>, null массив бол <code>NullReferenceException</code>. Ерөнхий <code>catch (Exception)</code> хамгийн сүүлд байна.
+        Үр дүнгээс <code>finally</code> блок гурван тохиолдолд бүгдэд нь ажилласныг харж болно.</div>
+    </article>
+    <article class="example" id="ex08">
+      <h3>Жишээ 8. throw ба өөрийн Exception</h3>
+      <div class="file">Examples/Ex08_CustomException.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+// Өөрийн exception класс: Exception-ээс удамшина
+public class InsufficientFundsException : Exception
+{
+    public decimal Shortage { get; }
+    public InsufficientFundsException(decimal shortage)
+        : base($"Үлдэгдэл хүрэлцэхгүй. Дутуу: {shortage}₮")
+    {
+        Shortage = shortage;
+    }
+}
+
+public class Account
+{
+    public decimal Balance { get; private set; }
+    public Account(decimal balance) =&gt; Balance = balance;
+
+    public void Withdraw(decimal amount)
+    {
+        if (amount &lt;= 0)
+            throw new ArgumentOutOfRangeException(nameof(amount), "Дүн эерэг байх ёстой.");
+        if (amount &gt; Balance)
+            throw new InsufficientFundsException(amount - Balance);
+        Balance -= amount;
+        Console.WriteLine($"{amount}₮ авлаа. Үлдэгдэл: {Balance}₮");
+    }
+}
+
+public static class Ex08_CustomException
+{
+    public static void Run()
+    {
+        var acc = new Account(50000);
+        foreach (var amount in new decimal[] { 20000, 45000, -100 })
+        {
+            try { acc.Withdraw(amount); }
+            catch (InsufficientFundsException ex)
+            {
+                Console.WriteLine($"InsufficientFunds: {ex.Message} (Shortage={ex.Shortage})");
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                Console.WriteLine($"ArgumentOutOfRange: {ex.Message}");
+            }
+        }
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 8</span></div>
+      <pre class="output">20000₮ авлаа. Үлдэгдэл: 30000₮
+InsufficientFunds: Үлдэгдэл хүрэлцэхгүй. Дутуу: 15000₮ (Shortage=15000)
+ArgumentOutOfRange: Дүн эерэг байх ёстой. (Parameter 'amount')</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>InsufficientFundsException</code> классыг <code>Exception</code>-ээс удамшуулж,
+        нэмэлт <code>Shortage</code> property-тэй болгов. <code>Withdraw</code> функц буруу дүнд <code>ArgumentOutOfRangeException</code>,
+        үлдэгдэл хүрэлцэхгүй үед өөрийн exception-ийг <code>throw</code> хийнэ. Дуудагч тал төрөл бүрийг тусад нь барьж авав.</div>
+    </article>
+    <article class="example" id="ex09">
+      <h3>Жишээ 9. checked ба exception filter</h3>
+      <div class="file">Examples/Ex09_CheckedFilter.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex09_CheckedFilter
+{
+    public static void Run()
+    {
+        int max = int.MaxValue;
+
+        int wrapped = unchecked(max + 1);        // хэтрэлтийг шалгахгүй
+        Console.WriteLine($"unchecked: {max} + 1 = {wrapped}");
+
+        try
+        {
+            int result = checked(max + 1);       // хэтрэлт гарвал алдаа шиднэ
+            Console.WriteLine(result);
+        }
+        catch (OverflowException ex)
+        {
+            Console.WriteLine($"checked:   OverflowException - {ex.Message}");
+        }
+
+        // Exception filter (when) ба дахин шидэх (rethrow)
+        foreach (var code in new[] { 404, 500 })
+        {
+            try
+            {
+                try
+                {
+                    throw new HttpLikeException(code);
+                }
+                catch (HttpLikeException e) when (e.Code == 404)
+                {
+                    Console.WriteLine($"when filter: {e.Code} хуудас олдсонгүй - энд шийдэв");
+                }
+            }
+            catch (HttpLikeException e)
+            {
+                Console.WriteLine($"Гадна талын catch: {e.Code} серверийн алдаа");
+            }
+        }
+    }
+}
+
+public class HttpLikeException(int code) : Exception($"HTTP {code}")
+{
+    public int Code { get; } = code;
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 9</span></div>
+      <pre class="output">unchecked: 2147483647 + 1 = -2147483648
+checked:   OverflowException - Arithmetic operation resulted in an overflow.
+when filter: 404 хуудас олдсонгүй - энд шийдэв
+Гадна талын catch: 500 серверийн алдаа</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>unchecked</code> үед <code>int.MaxValue + 1</code> нь сөрөг тоо болж «эргэж» байхад
+        <code>checked</code> үед <code>OverflowException</code> шидэгдэв. <code>catch ... when (e.Code == 404)</code> нь зөвхөн нөхцөл үнэн үед барьдаг;
+        500 кодтой алдааг дотоод catch алгасаж, гадна талын catch барьсан.</div>
+    </article>
+  </section>
+  <section id="indexer">
+    <h2>3. Индекс (Indexer)</h2>
+    <div class="theory"><h4>Онолын товч</h4><p><b>Индексатор</b> нь объектод массив шиг <code>obj[i]</code> бичиглэлээр хандах боломж олгодог тусгай гишүүн юм.
+      <code>public T this[int index] { get { } set { } }</code> хэлбэрээр зарлана. Property-тэй адил <code>get</code>/<code>set</code> хандагчтай, харин нэр нь
+      үргэлж <code>this</code> байна. Индексийн төрөл нь заавал <code>int</code> байх албагүй — <code>string</code> ба бусад төрөл, мөн олон хэмжээст
+      (<code>this[int r, int c]</code>) байж болно, overload хийж болно. Индексатор нь доторх өгөгдлийг нууж (encapsulation), хандалтын үед шалгалт хийх боломж олгодог.</p></div>
+    
+    <article class="example" id="ex10">
+      <h3>Жишээ 10. Энгийн индексатор</h3>
+      <div class="file">Examples/Ex10_Indexer.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+// Индексатор: объектод массив шиг [ ] ашиглан хандах боломж олгоно
+public class WeekTemperatures
+{
+    private readonly int[] temps = new int[7];
+
+    public int this[int day]
+    {
+        get
+        {
+            if (day &lt; 0 || day &gt;= temps.Length)
+                throw new IndexOutOfRangeException($"Өдөр {day} буруу (0-6).");
+            return temps[day];
+        }
+        set
+        {
+            if (day &lt; 0 || day &gt;= temps.Length)
+                throw new IndexOutOfRangeException($"Өдөр {day} буруу (0-6).");
+            temps[day] = value;
+        }
+    }
+
+    public int Length =&gt; temps.Length;
+}
+
+public static class Ex10_Indexer
+{
+    public static void Run()
+    {
+        var w = new WeekTemperatures();
+        int[] values = { -12, -8, -15, -5, -3, -10, -7 };
+        for (int i = 0; i &lt; w.Length; i++) w[i] = values[i];   // set
+
+        for (int i = 0; i &lt; w.Length; i++)
+            Console.WriteLine($"Өдөр {i}: {w[i]}°C");          // get
+
+        try { w[9] = 0; }
+        catch (IndexOutOfRangeException ex) { Console.WriteLine("Алдаа: " + ex.Message); }
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 10</span></div>
+      <pre class="output">Өдөр 0: -12°C
+Өдөр 1: -8°C
+Өдөр 2: -15°C
+Өдөр 3: -5°C
+Өдөр 4: -3°C
+Өдөр 5: -10°C
+Өдөр 6: -7°C
+Алдаа: Өдөр 9 буруу (0-6).</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>WeekTemperatures</code> класс доторх хувийн <code>temps</code> массивт <code>w[i]</code> бичиглэлээр хандана.
+        <code>get</code>/<code>set</code> хоёулаа индексийн хязгаарыг шалгаж, буруу үед <code>IndexOutOfRangeException</code> шиднэ — <code>w[9]</code> гэхэд алдааг барьсан.</div>
+    </article>
+    <article class="example" id="ex11">
+      <h3>Жишээ 11. string ба 2 хэмжээст индексатор</h3>
+      <div class="file">Examples/Ex11_Indexer2.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public class Gradebook
+{
+    private readonly Dictionary&lt;string, int&gt; scores = new();
+
+    // string төрлийн индекс
+    public int this[string name]
+    {
+        get =&gt; scores.TryGetValue(name, out var s) ? s : -1;
+        set =&gt; scores[name] = value;
+    }
+}
+
+public class Matrix
+{
+    private readonly double[,] data;
+    public Matrix(int rows, int cols) =&gt; data = new double[rows, cols];
+    public int Rows =&gt; data.GetLength(0);
+    public int Cols =&gt; data.GetLength(1);
+
+    // 2 хэмжээст индексатор
+    public double this[int r, int c]
+    {
+        get =&gt; data[r, c];
+        set =&gt; data[r, c] = value;
+    }
+}
+
+public static class Ex11_Indexer2
+{
+    public static void Run()
+    {
+        var g = new Gradebook();
+        g["Бат"] = 92;
+        g["Сараа"] = 85;
+        Console.WriteLine($"Бат: {g["Бат"]}, Сараа: {g["Сараа"]}, Дорж: {g["Дорж"]} (байхгүй)");
+
+        var m = new Matrix(3, 3);
+        for (int i = 0; i &lt; m.Rows; i++)
+            for (int j = 0; j &lt; m.Cols; j++)
+                m[i, j] = (i + 1) * (j + 1);
+
+        Console.WriteLine("Үржвэрийн матриц:");
+        for (int i = 0; i &lt; m.Rows; i++)
+        {
+            for (int j = 0; j &lt; m.Cols; j++) Console.Write($"{m[i, j],4}");
+            Console.WriteLine();
+        }
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 11</span></div>
+      <pre class="output">Бат: 92, Сараа: 85, Дорж: -1 (байхгүй)
+Үржвэрийн матриц:
+   1   2   3
+   2   4   6
+   3   6   9</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>Gradebook</code> нь <code>string</code> индекстэй — оюутны нэрээр оноо авна, байхгүй нэрд -1 буцаана.
+        <code>Matrix</code> нь <code>this[int r, int c]</code> хоёр хэмжээст индексатортой бөгөөд <code>m[i, j]</code> бичиглэлээр үржвэрийн хүснэгт бөглөж хэвлэв.</div>
+    </article>
+  </section>
+  <section id="param">
+    <h2>4. Parameter тохируулах</h2>
+    <div class="theory"><h4>Онолын товч</h4><p>C#-д параметрийг дараах байдлаар дамжуулна:
+      <b>утгаар</b> (анхдагч) — хувьсагчийн хуулбар дамжих тул функц доторх өөрчлөлт гадна нөлөөлөхгүй;
+      <b><code>ref</code></b> — хувьсагчийн хаяг дамжина, эх утга өөрчлөгдөнө, дуудахаас өмнө утга оноосон байх ёстой;
+      <b><code>out</code></b> — функц заавал утга оноож буцаана, олон утга буцаахад тохиромжтой (жишээ нь <code>TryParse</code>);
+      <b><code>in</code></b> — reference-ээр дамжих боловч зөвхөн уншина.
+      <b><code>params</code></b> нь хувьсах тооны аргументыг массив болгон хүлээн авна (зөвхөн сүүлийн параметр).
+      <b>Optional</b> параметр нь анхдагч утгатай тул орхиж болно; <b>named</b> аргументаар <code>name: value</code> хэлбэрээр дарааллаас үл хамааран дамжуулна.</p></div>
+    
+    <article class="example" id="ex12">
+      <h3>Жишээ 12. Утга, ref, out, in параметр</h3>
+      <div class="file">Examples/Ex12_RefOut.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex12_RefOut
+{
+    static void ByValue(int x) { x = x * 10; }          // хуулбар өөрчлөгдөнө
+    static void ByRef(ref int x) { x = x * 10; }        // эх хувьсагч өөрчлөгдөнө
+    static void Swap(ref int a, ref int b) { (a, b) = (b, a); }
+
+    // out: функц утгыг заавал оноож буцаана
+    static void MinMax(int[] arr, out int min, out int max)
+    {
+        min = arr.Min();
+        max = arr.Max();
+    }
+
+    // in: зөвхөн унших зориулалттай reference
+    static double Length(in (double X, double Y) p) =&gt; Math.Sqrt(p.X * p.X + p.Y * p.Y);
+
+    public static void Run()
+    {
+        int n = 5;
+        ByValue(n);
+        Console.WriteLine($"ByValue дараа n = {n}");
+        ByRef(ref n);
+        Console.WriteLine($"ByRef дараа   n = {n}");
+
+        int a = 1, b = 2;
+        Swap(ref a, ref b);
+        Console.WriteLine($"Swap дараа a = {a}, b = {b}");
+
+        MinMax(new[] { 7, 2, 9, 4 }, out int mn, out int mx);
+        Console.WriteLine($"MinMax: min = {mn}, max = {mx}");
+
+        if (int.TryParse("123", out int parsed))
+            Console.WriteLine($"TryParse амжилттай: {parsed}");
+        if (!int.TryParse("12a", out _))
+            Console.WriteLine("TryParse(\"12a\") амжилтгүй");
+
+        Console.WriteLine($"in параметр: |(3,4)| = {Length((3, 4))}");
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 12</span></div>
+      <pre class="output">ByValue дараа n = 5
+ByRef дараа   n = 50
+Swap дараа a = 2, b = 1
+MinMax: min = 2, max = 9
+TryParse амжилттай: 123
+TryParse("12a") амжилтгүй
+in параметр: |(3,4)| = 5</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>ByValue</code> дотор <code>x</code>-г өөрчилсөн ч <code>n</code> 5 хэвээр, <code>ByRef</code> дараа 50 болов.
+        <code>Swap</code> нь <code>ref</code> ашиглан хоёр хувьсагчийг солив. <code>MinMax</code> нь <code>out</code>-аар хоёр утга буцаав.
+        <code>int.TryParse</code> нь <code>out</code>-ын бэлэн жишээ, <code>out _</code> нь утгыг хаях (discard). <code>in</code> параметр зөвхөн уншигдана.</div>
+    </article>
+    <article class="example" id="ex13">
+      <h3>Жишээ 13. params параметр</h3>
+      <div class="file">Examples/Ex13_Params.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex13_Params
+{
+    // params: хувьсах тооны аргумент хүлээн авна
+    static int Sum(params int[] numbers)
+    {
+        int total = 0;
+        foreach (var x in numbers) total += x;
+        return total;
+    }
+
+    static void Print(string title, params object[] items)
+    {
+        Console.WriteLine($"{title}: {string.Join(" | ", items)} (нийт {items.Length})");
+    }
+
+    public static void Run()
+    {
+        Console.WriteLine($"Sum()              = {Sum()}");
+        Console.WriteLine($"Sum(5)             = {Sum(5)}");
+        Console.WriteLine($"Sum(1, 2, 3, 4, 5) = {Sum(1, 2, 3, 4, 5)}");
+        Console.WriteLine($"Sum(new[]{{10,20}})  = {Sum(new[] { 10, 20 })}");
+        Print("Холимог", 1, "текст", 3.14, true, 'A');
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 13</span></div>
+      <pre class="output">Sum()              = 0
+Sum(5)             = 5
+Sum(1, 2, 3, 4, 5) = 15
+Sum(new[]{10,20})  = 30
+Холимог: 1 | текст | 3.14 | True | A (нийт 5)</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>Sum(params int[] numbers)</code> нь 0, 1, 5 ширхэг аргумент эсвэл бэлэн массив хүлээн авч чадаж байна.
+        <code>params object[]</code> нь өөр өөр төрлийн утгуудыг нэг дор авав.</div>
+    </article>
+    <article class="example" id="ex14">
+      <h3>Жишээ 14. Optional ба named параметр</h3>
+      <div class="file">Examples/Ex14_OptionalNamed.cs</div>
+      <pre class="code"><code class="language-csharp">namespace Lab6.Examples;
+
+public static class Ex14_OptionalNamed
+{
+    // Optional параметр: анхдагч утгатай, заавал дамжуулах шаардлагагүй
+    static void Order(string product, int quantity = 1, bool delivery = false, string note = "-")
+    {
+        Console.WriteLine($"Бараа: {product,-8} Тоо: {quantity,-3}Хүргэлт: {(delivery ? "тийм" : "үгүй"),-4}  Тэмдэглэл: {note}");
+    }
+
+    public static void Run()
+    {
+        Order("Ном");                                   // зөвхөн заавал параметр
+        Order("Дэвтэр", 5);                             // эхний optional
+        Order("Үзэг", 10, true, "Яаралтай");            // бүгдийг
+        Order("Цүнх", delivery: true);                  // named: quantity-г алгасав
+        Order(note: "Бэлэг", product: "Тоглоом", quantity: 2); // дараалал хамаагүй
+    }
+}
+</code></pre>
+      <div class="out-label">Үр дүн <span>dotnet run -- 14</span></div>
+      <pre class="output">Бараа: Ном      Тоо: 1  Хүргэлт: үгүй  Тэмдэглэл: -
+Бараа: Дэвтэр   Тоо: 5  Хүргэлт: үгүй  Тэмдэглэл: -
+Бараа: Үзэг     Тоо: 10 Хүргэлт: тийм  Тэмдэглэл: Яаралтай
+Бараа: Цүнх     Тоо: 1  Хүргэлт: тийм  Тэмдэглэл: -
+Бараа: Тоглоом  Тоо: 2  Хүргэлт: үгүй  Тэмдэглэл: Бэлэг</pre>
+      <div class="explain"><b>Кодын тайлбар.</b> <code>Order</code> функцийн <code>quantity</code>, <code>delivery</code>, <code>note</code> нь анхдагч утгатай.
+        Зөвхөн <code>product</code> дамжуулахад бусад нь анхдагч утгаа авав. <code>delivery: true</code> гэж нэрлэн дамжуулснаар <code>quantity</code>-г алгасаж,
+        сүүлийн дуудлагад аргументуудын дарааллыг сольсон ч зөв ажиллав.</div>
+    </article>
+  </section>
+
+<section id="conclusion">
+  <h2>5. Дүгнэлт</h2>
+  <div class="conclusion">
+    <p><b>Функц заагч (delegate).</b> Delegate нь функцийг хувьсагч шиг хадгалж, параметрээр дамжуулж, олон функцийг нэг дор дуудах боломж олгодог.
+    Энэ нь callback, event, LINQ зэрэг C#-ийн олон боломжийн суурь болдог. Lambda илэрхийлэл болон <code>Func</code>/<code>Action</code> ашиглахад
+    код богино, уншигдахуйц болж байгааг туршлагаар харлаа.</p>
+    <p><b>Программын алдаа.</b> Exception механизм нь алдааг програмын хэвийн урсгалаас тусгаарлаж, програмыг гэнэт зогсохоос хамгаална.
+    Тусгай төрлийн <code>catch</code>-ийг ерөнхийгөөс өмнө бичих, нөөц чөлөөлөхөд <code>finally</code> ашиглах, бизнес логикийн алдаанд өөрийн exception
+    класс үүсгэх нь зөв дадал юм. <code>checked</code> нь тооны хэтрэлт шиг чимээгүй логикийн алдааг илрүүлэхэд тустай.</p>
+    <p><b>Индекс.</b> Индексатор нь объектыг массив шиг хэрэглэх боломж олгохын зэрэгцээ доторх өгөгдлийг нууж, хандалт бүрт шалгалт хийх боломжтой.
+    Индекс нь <code>int</code>-ээс гадна <code>string</code> болон олон хэмжээст байж болдгийг туршив.</p>
+    <p><b>Parameter.</b> Утгаар дамжуулах нь аюулгүй, <code>ref</code>/<code>out</code> нь эх хувьсагчийг өөрчлөх эсвэл олон утга буцаахад, <code>in</code> нь том
+    бүтцийг хуулбарлахгүй уншихад, <code>params</code> нь хувьсах тооны аргументад, optional/named параметр нь overload-ын тоог багасгаж дуудлагыг
+    ойлгомжтой болгоход хэрэглэгдэнэ.</p>
+    <p>Нийт 14 жишээг бичиж ажиллуулахад бүгд алдаагүй хөрвүүлэгдэж, хүлээсэн үр дүнг гаргалаа.</p>
+  </div>
+</section>
+
+<footer>Эх код: <code>Examples/*.cs</code>. Ажиллуулах: <code>dotnet run</code> (бүгд) эсвэл <code>dotnet run -- 5</code> (5-р жишээ).</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script>if (window.hljs) hljs.highlightAll();</script>
+</body>
+</html>
